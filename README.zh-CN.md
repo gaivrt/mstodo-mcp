@@ -42,36 +42,32 @@
 
 ## 第二步：安装并登录
 
-在项目目录下安装依赖：
-
-```powershell
-uv sync
-```
+不用手动安装：`uvx` 会从 PyPI 取包并直接运行。
 
 登录（把 `<client-id>` 换成上一步复制的那串）。浏览器会弹出微软登录页，同意后完成；client ID 会被记住，以后不用再传：
 
 ```powershell
-uv run mstodo-mcp login --client-id <client-id>
+uvx mstodo-mcp login --client-id <client-id>
 ```
 
 查看当前状态（登录的账号、时区、是否只读）：
 
 ```powershell
-uv run mstodo-mcp status
+uvx mstodo-mcp status
 ```
 
-其他命令：`uv run mstodo-mcp logout` 退出登录并清除缓存的账号；`login --device` 用设备码登录，适合本机打不开浏览器的情况。
+其他命令：`uvx mstodo-mcp logout` 退出登录并清除缓存的账号；`login --device` 用设备码登录，适合本机打不开浏览器的情况。
 
 ## 第三步：接到 MCP 客户端
 
-在客户端的 MCP 配置里加一项（路径换成你放项目的位置）：
+在客户端的 MCP 配置里加一项：
 
 ```json
 {
   "mcpServers": {
     "mstodo": {
-      "command": "uv",
-      "args": ["--directory", "C:/path/to/microsoft-todo-mcp", "run", "mstodo-mcp"]
+      "command": "uvx",
+      "args": ["mstodo-mcp"]
     }
   }
 }
@@ -159,8 +155,8 @@ location ^~ /mstodo-<随机串>/ {
 {
   "mcpServers": {
     "mstodo": {
-      "command": "uv",
-      "args": ["--directory", "C:/path/to/microsoft-todo-mcp", "run", "mstodo-mcp"],
+      "command": "uvx",
+      "args": ["mstodo-mcp"],
       "env": { "MSTODO_READ_ONLY": "1" }
     }
   }
