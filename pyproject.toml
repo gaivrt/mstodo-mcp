@@ -3,6 +3,7 @@ name = "mstodo-mcp"
 version = "0.1.0"
 description = "A Microsoft To Do MCP server built for agents: cross-list queries, bulk edits, short task IDs"
 readme = "README.md"
+license = "MIT"
 authors = [
     { name = "GEORGE-Ta", email = "gaivrt@outlook.com" }
 ]

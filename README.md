@@ -1,6 +1,6 @@
 # mstodo-mcp
 
-给 AI agent 用的 Microsoft To Do MCP server。本地 stdio 运行，直接调用 Microsoft Graph，面向个人 Microsoft 账号。
+给 AI agent 用的 Microsoft To Do MCP server。默认本地 stdio 运行，也可以用 HTTP 模式放到自己的服务器上；直接调用 Microsoft Graph，面向个人 Microsoft 账号。
 
 ## 它解决了什么
 
@@ -69,7 +69,7 @@ uv run mstodo-mcp status
   "mcpServers": {
     "mstodo": {
       "command": "uv",
-      "args": ["--directory", "F:/Programming_Project/programs/microsoft-todo-mcp", "run", "mstodo-mcp"]
+      "args": ["--directory", "C:/path/to/microsoft-todo-mcp", "run", "mstodo-mcp"]
     }
   }
 }
@@ -78,6 +78,39 @@ uv run mstodo-mcp status
 server 由客户端按需启动，不需要自己常驻运行。
 
 如果第一次登录（带 `--client-id` 的那次）是在客户端已经启动 server 之后才做的，要在客户端里重连一次这个 server：client ID 只在 server 启动时读取。之后的登录、退出、换账号都不用重启。
+
+## 远程使用（HTTP 模式）
+
+claude.ai 网页版和手机端连不到你电脑上的本地程序，只能连公网上的 MCP server。要在这些地方用，把 server 跑在一台自己的服务器上：
+
+```bash
+mstodo-mcp serve --http 8765
+```
+
+它只监听 `http://127.0.0.1:8765/mcp`，**自己不做任何访问控制**：能访问这个地址的人就能读写、永久删除你的全部任务。所以不要直接把端口开到公网，前面放一个带 HTTPS 的反向代理，并且只转发一个别人猜不到的路径。nginx 的例子（`<随机串>` 用 `openssl rand -hex 24` 生成）：
+
+```nginx
+location ^~ /mstodo-<随机串>/ {
+    proxy_pass http://127.0.0.1:8765/;
+    proxy_set_header Host 127.0.0.1:8765;
+    proxy_http_version 1.1;
+    proxy_buffering off;
+    access_log off;
+}
+```
+
+`Host` 那一行不能省：server 只接受发给本机地址的请求。`access_log off` 是为了不把这个路径写进日志。
+
+服务器上的准备：
+
+- 没有浏览器，用 `mstodo-mcp login --client-id <client-id> --device` 登录，按提示在别的设备上输入代码。
+- Linux 服务器一般没有系统加密存储，要设 `MSTODO_ALLOW_PLAINTEXT_CACHE=1`，token 会存成只有当前用户可读的文件。
+- 服务器的系统时区多半不是你的，设 `MSTODO_TIMEZONE`。
+- 运行 server 和执行 `login` 时的 `MSTODO_DATA_DIR` 要相同。
+
+然后在 claude.ai 的 Settings → Connectors 里添加自定义 connector，地址填 `https://<你的域名>/mstodo-<随机串>/mcp`。这个地址本身就是密码，泄露了就换一个随机串。
+
+服务器和本机各有一张任务编号表，同一条任务在两边的 handle 不同。
 
 ## 工具
 
@@ -125,7 +158,7 @@ server 由客户端按需启动，不需要自己常驻运行。
   "mcpServers": {
     "mstodo": {
       "command": "uv",
-      "args": ["--directory", "F:/Programming_Project/programs/microsoft-todo-mcp", "run", "mstodo-mcp"],
+      "args": ["--directory", "C:/path/to/microsoft-todo-mcp", "run", "mstodo-mcp"],
       "env": { "MSTODO_READ_ONLY": "1" }
     }
   }
@@ -151,7 +184,7 @@ server 由客户端按需启动，不需要自己常驻运行。
 - **已完成视图有时间窗口。** `find_tasks(view="completed")` 默认只看最近 7 天完成的任务，用 `days` 放宽，最大 3650。
 - **删除不可撤销。** `delete_tasks` 和 `delete_list` 是永久删除，server 没有回收站。
 - **handle 是本机的。** 编号表存在数据目录里，换一台机器或换一个数据目录，同一条任务的 handle 会不同。
-- **只有本地 stdio。** 没有 HTTP / 远程模式。
+- **HTTP 模式没有自带的登录。** `serve --http` 只监听本机，放到公网要靠反向代理挡住外人，见“远程使用”。
 - **只在个人 Microsoft 账号上实测过。** 工作或学校账号没有验证。
 
 ## 开发

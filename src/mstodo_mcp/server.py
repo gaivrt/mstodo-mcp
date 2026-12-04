@@ -8,6 +8,7 @@ from importlib.metadata import version
 
 import httpx
 from mcp.server.mcpserver import MCPServer
+from mcp.types import Icon
 
 from mstodo_mcp.account import NO_CLIENT_ID, add_account_tool
 from mstodo_mcp.auth import Auth, AuthError
@@ -61,6 +62,16 @@ def utc_now() -> datetime:
     return datetime.now(UTC)
 
 
+# A white check mark on a blue square, as an SVG: what a client shows for this server.
+ICON = (
+    "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIH"
+    "ZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbG"
+    "w9IiMyNTY0Y2YiLz48cGF0aCBkPSJNMTcgMzNsMTAgMTAgMjAtMjIiIGZpbGw9Im5vbmUiIHN0cm9rZT"
+    "0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam"
+    "9pbj0icm91bmQiLz48L3N2Zz4="
+)
+
+
 def create_server(
     config: Config,
     auth,
@@ -87,7 +98,11 @@ def create_server(
         return clock().astimezone(todo.zone).date()
 
     server = MCPServer(
-        "mstodo", instructions=instructions(config.read_only), version=version("mstodo-mcp")
+        "mstodo",
+        title="Microsoft To Do",
+        instructions=instructions(config.read_only),
+        version=version("mstodo-mcp"),
+        icons=[Icon(src=ICON, mime_type="image/svg+xml", sizes=["any"])],
     )
     add_read_tools(server, todo, today)
     if not config.read_only:
