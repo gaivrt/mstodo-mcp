@@ -42,21 +42,13 @@ Do not create a client secret, and do not add API permissions.
 
 ## Step 2: install and sign in
 
-```powershell
-git clone https://github.com/gaivrt/mstodo-mcp
-```
+Nothing to install by hand: `uvx` fetches the package from PyPI and runs it. Sign in; a browser window opens, and the client ID is remembered for later runs:
 
 ```powershell
-cd mstodo-mcp; uv sync
+uvx mstodo-mcp login --client-id <client-id>
 ```
 
-Sign in. A browser window opens; the client ID is remembered for later runs:
-
-```powershell
-uv run mstodo-mcp login --client-id <client-id>
-```
-
-Other commands: `uv run mstodo-mcp status` shows the account, time zone and mode; `logout` signs out; `login --device` signs in with a device code when the machine has no browser.
+Other commands: `uvx mstodo-mcp status` shows the account, time zone and mode; `logout` signs out; `login --device` signs in with a device code when the machine has no browser.
 
 ## Step 3: add it to an MCP client
 
@@ -64,8 +56,8 @@ Other commands: `uv run mstodo-mcp status` shows the account, time zone and mode
 {
   "mcpServers": {
     "mstodo": {
-      "command": "uv",
-      "args": ["--directory", "C:/path/to/mstodo-mcp", "run", "mstodo-mcp"]
+      "command": "uvx",
+      "args": ["mstodo-mcp"]
     }
   }
 }
@@ -152,6 +144,14 @@ All optional environment variables.
 - **Tested on personal Microsoft accounts only.**
 
 ## Development
+
+```powershell
+git clone https://github.com/gaivrt/mstodo-mcp
+```
+
+```powershell
+cd mstodo-mcp; uv sync
+```
 
 ```powershell
 uv run pytest
