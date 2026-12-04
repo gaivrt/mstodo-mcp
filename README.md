@@ -2,6 +2,8 @@
 
 给 AI agent 用的 Microsoft To Do MCP server。默认本地 stdio 运行，也可以用 HTTP 模式放到自己的服务器上；直接调用 Microsoft Graph，面向个人 Microsoft 账号。
 
+> 本项目由 Claude Fable 5.2（max effort）通过 Claude Code 开发。
+
 ## 它解决了什么
 
 常见的 To Do MCP server 把 Graph API 原样搬成工具，agent 用起来很费劲。这个项目是按 agent 的实际用法设计的：
